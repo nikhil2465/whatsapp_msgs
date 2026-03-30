@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📥 WhatsApp Message Receiver</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #25D366;
+            --secondary: #128C7E;
+            --accent: #075E54;
+            --light-bg: #ECE5DD;
+            --dark-text: #111B21;
+            --white: #FFFFFF;
+            --gray: #8696A0;
+            --success: #25D366;
+            --warning: #FFA500;
+            --error: #DC3545;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark-text);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-text);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .messages-panel {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--light-bg);
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--dark-text);
+        }
+
+        .panel-title i {
+            color: var(--primary);
+        }
+
+        .message-list {
+            max-height: 600px;
+            overflow-y: auto;
+            border: 1px solid var(--light-bg);
+            border-radius: 12px;
+            background: white;
+        }
+
+        .message-item {
+            padding: 16px;
+            border-bottom: 1px solid var(--light-bg);
+            transition: background-color 0.3s ease;
+        }
+
+        .message-item:hover {
+            background-color: var(--light-bg);
+        }
+
+        .message-item:last-child {
+            border-bottom: none;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .message-from {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.875rem;
+        }
+
+        .message-time {
+            color: var(--gray);
+            font-size: 0.75rem;
+        }
+
+        .message-content {
+            color: var(--dark-text);
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .message-attachment {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--light-bg);
+            border-radius: 8px;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.75rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .message-attachment:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-online {
+            background: rgba(37, 211, 102, 0.1);
+            color: var(--success);
+        }
+
+        .status-offline {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--error);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+        .loading i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+            
+            .header {
+                padding: 24px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .messages-panel {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>📥 WhatsApp Message Receiver</h1>
+            <p>Real-time Message Monitoring & Google Sheets Integration</p>
+            <div id="systemStatus" class="status-indicator status-offline">
+                <i class="fas fa-circle"></i>
+                <span>Connecting...</span>
+            </div>
+        </header>
+
+        <!-- Statistics Grid -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalMessages">0</div>
+                <div class="stat-label">Total Messages</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-value" id="incomingMessages">0</div>
+                <div class="stat-label">Incoming Messages</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-value" id="attachmentCount">0</div>
+                <div class="stat-label">Attachments</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-value" id="googleSheetsStatus">-</div>
+                <div class="stat-label">Google Sheets</div>
+            </div>
+        </section>
+
+        <!-- Messages Panel -->
+        <section class="messages-panel">
+            <div class="panel-header">
+                <h2 class="panel-title">
+                    <i class="fas fa-inbox"></i>
+                    Received Messages
+                </h2>
+                <button onclick="refreshMessages()" class="btn btn-primary">
+                    <i class="fas fa-sync"></i>
+                    Refresh
+                </button>
+            </div>
+            
+            <div id="messageList" class="message-list">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <div>Loading messages...</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        let messages = [];
+
+        // Socket event handlers
+        socket.on('connect', () => {
+            console.log('Connected to server');
+            updateSystemStatus(true);
+        });
+
+        socket.on('disconnect', () => {
+            console.log('Disconnected from server');
+            updateSystemStatus(false);
+        });
+
+        socket.on('existing-messages', (existingMessages) => {
+            messages = existingMessages;
+            displayMessages();
+            updateStatistics();
+        });
+
+        socket.on('new-message', (message) => {
+            messages.unshift(message);
+            displayMessages();
+            updateStatistics();
+            
+            // Show notification
+            showNotification(`New message from ${message.from}`);
+        });
+
+        // Update system status
+        function updateSystemStatus(connected) {
+            const statusElement = document.getElementById('systemStatus');
+            if (connected) {
+                statusElement.className = 'status-indicator status-online';
+                statusElement.innerHTML = '<i class="fas fa-circle"></i><span>Online</span>';
+                document.getElementById('googleSheetsStatus').textContent = '✅';
+            } else {
+                statusElement.className = 'status-indicator status-offline';
+                statusElement.innerHTML = '<i class="fas fa-circle"></i><span>Offline</span>';
+                document.getElementById('googleSheetsStatus').textContent = '❌';
+            }
+        }
+
+        // Display messages
+        function displayMessages() {
+            const messageList = document.getElementById('messageList');
+            
+            if (messages.length === 0) {
+                messageList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <div>No messages received yet</div>
+                        <div>Start the message receiver to begin monitoring</div>
+                    </div>
+                `;
+                return;
+            }
+
+            messageList.innerHTML = messages.map(message => `
+                <div class="message-item">
+                    <div class="message-header">
+                        <span class="message-from">📥 ${message.from}</span>
+                        <span class="message-time">${formatTime(message.timestamp)}</span>
+                    </div>
+                    <div class="message-content">
+                        ${message.attachment ? '<i class="fas fa-paperclip"></i> ' : ''}
+                        ${escapeHtml(message.message)}
+                    </div>
+                    ${message.attachment ? `
+                        <a href="/api/attachment/${message.attachment.filename}" 
+                           class="message-attachment" 
+                           download="${message.attachment.originalName}">
+                            <i class="fas fa-download"></i>
+                            ${message.attachment.originalName}
+                        </a>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const totalMessages = messages.length;
+            const incomingMessages = messages.filter(m => m.direction === 'inbound').length;
+            const attachmentCount = messages.filter(m => m.attachment).length;
+
+            document.getElementById('totalMessages').textContent = totalMessages;
+            document.getElementById('incomingMessages').textContent = incomingMessages;
+            document.getElementById('attachmentCount').textContent = attachmentCount;
+        }
+
+        // Refresh messages
+        async function refreshMessages() {
+            try {
+                const response = await fetch('/api/messages');
+                if (response.ok) {
+                    messages = await response.json();
+                    displayMessages();
+                    updateStatistics();
+                }
+            } catch (error) {
+                console.error('Error refreshing messages:', error);
+            }
+        }
+
+        // Format time
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleString();
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Show notification
+        function showNotification(message) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('New WhatsApp Message', {
+                    body: message,
+                    icon: '/favicon.ico'
+                });
+            }
+        }
+
+        // Request notification permission
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        // Initial load
+        refreshMessages();
+    </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "f164ead6-8b92-4c65-94b1-bdd8253c95af",
+    "from": "8660444809",
+    "to": "8660444809",
+    "message": "hi",
+    "direction": "inbound",
+    "messageType": "text",
+    "timestamp": "2026-03-30T07:41:26.721819",
+    "attachment": null,
+    "device": "WhatsApp Web",
+    "location": "Message Receiver"
+  }
+]
